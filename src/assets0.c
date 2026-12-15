@@ -2,6 +2,40 @@
 #include "assets.h"
 
 const palette_color_t pal_bg_w0[32] = {
+  RGB8(10,16,48),
+  RGB8(16,26,64),
+  RGB8(88,120,176),
+  RGB8(232,240,255),
+  RGB8(20,8,24),
+  RGB8(232,48,48),
+  RGB8(48,192,72),
+  RGB8(255,255,255),
+  RGB8(10,16,48),
+  RGB8(216,48,48),
+  RGB8(240,184,144),
+  RGB8(42,14,20),
+  RGB8(10,16,48),
+  RGB8(255,255,255),
+  RGB8(232,48,48),
+  RGB8(20,24,48),
+  RGB8(10,16,48),
+  RGB8(248,200,48),
+  RGB8(255,244,176),
+  RGB8(106,64,16),
+  RGB8(10,16,48),
+  RGB8(200,104,48),
+  RGB8(255,255,255),
+  RGB8(58,24,8),
+  RGB8(10,16,48),
+  RGB8(160,96,48),
+  RGB8(232,48,48),
+  RGB8(42,20,8),
+  RGB8(10,16,48),
+  RGB8(48,168,72),
+  RGB8(248,208,56),
+  RGB8(14,42,20)
+};
+const palette_color_t pal_bg_w1[32] = {
   RGB8(92,46,31),
   RGB8(58,26,16),
   RGB8(138,74,34),
@@ -35,7 +69,7 @@ const palette_color_t pal_bg_w0[32] = {
   RGB8(248,208,56),
   RGB8(16,16,24)
 };
-const palette_color_t pal_bg_w1[32] = {
+const palette_color_t pal_bg_w2[32] = {
   RGB8(58,31,92),
   RGB8(36,16,60),
   RGB8(106,63,156),
@@ -69,7 +103,7 @@ const palette_color_t pal_bg_w1[32] = {
   RGB8(248,208,56),
   RGB8(16,16,24)
 };
-const palette_color_t pal_bg_w2[32] = {
+const palette_color_t pal_bg_w3[32] = {
   RGB8(26,32,56),
   RGB8(10,14,30),
   RGB8(74,90,136),
@@ -103,7 +137,7 @@ const palette_color_t pal_bg_w2[32] = {
   RGB8(248,208,56),
   RGB8(16,16,24)
 };
-const palette_color_t pal_bg_w3[32] = {
+const palette_color_t pal_bg_w4[32] = {
   RGB8(12,26,16),
   RGB8(30,58,36),
   RGB8(46,126,54),
@@ -137,7 +171,7 @@ const palette_color_t pal_bg_w3[32] = {
   RGB8(248,208,56),
   RGB8(16,16,24)
 };
-const palette_color_t pal_bg_w4[32] = {
+const palette_color_t pal_bg_w5[32] = {
   RGB8(6,6,28),
   RGB8(16,16,72),
   RGB8(56,96,184),
@@ -171,7 +205,7 @@ const palette_color_t pal_bg_w4[32] = {
   RGB8(248,208,56),
   RGB8(16,16,24)
 };
-const palette_color_t * const pal_bg_world[5] = {pal_bg_w0, pal_bg_w1, pal_bg_w2, pal_bg_w3, pal_bg_w4};
+const palette_color_t * const pal_bg_world[6] = {pal_bg_w0, pal_bg_w1, pal_bg_w2, pal_bg_w3, pal_bg_w4, pal_bg_w5};
 const palette_color_t pal_text[4] = {
   RGB8(58,31,92),
   RGB8(240,120,24),
@@ -224,15 +258,27 @@ const palette_color_t pal_obj[32] = {
   RGB8(248,208,56),
   RGB8(16,16,24)
 };
-const palette_color_t pal_obj_hv[8] = {
+const palette_color_t pal_obj_hv[20] = {
   RGB8(0,0,0),
   RGB8(255,255,255),
   RGB8(232,200,152),
   RGB8(42,20,8),
   RGB8(0,0,0),
+  RGB8(240,120,24),
+  RGB8(248,208,56),
+  RGB8(64,32,16),
+  RGB8(0,0,0),
+  RGB8(232,200,152),
+  RGB8(154,90,42),
+  RGB8(42,20,8),
+  RGB8(0,0,0),
   RGB8(200,48,64),
   RGB8(248,200,56),
-  RGB8(58,26,12)
+  RGB8(58,26,12),
+  RGB8(0,0,0),
+  RGB8(120,216,72),
+  RGB8(248,208,56),
+  RGB8(16,16,24)
 };
 const palette_color_t pal_rays_hv[12] = {
   RGB8(92,46,31),
@@ -247,6 +293,42 @@ const palette_color_t pal_rays_hv[12] = {
   RGB8(74,34,22),
   RGB8(98,50,31),
   RGB8(122,68,40)
+};
+const palette_color_t pal_obj_xm[20] = {
+  RGB8(0,0,0),
+  RGB8(255,255,255),
+  RGB8(232,48,48),
+  RGB8(20,24,48),
+  RGB8(0,0,0),
+  RGB8(248,200,48),
+  RGB8(255,244,176),
+  RGB8(106,64,16),
+  RGB8(0,0,0),
+  RGB8(200,104,48),
+  RGB8(255,255,255),
+  RGB8(58,24,8),
+  RGB8(0,0,0),
+  RGB8(160,96,48),
+  RGB8(232,48,48),
+  RGB8(42,20,8),
+  RGB8(0,0,0),
+  RGB8(48,168,72),
+  RGB8(248,208,56),
+  RGB8(14,42,20)
+};
+const palette_color_t pal_rays_xm[12] = {
+  RGB8(10,16,48),
+  RGB8(8,16,40),
+  RGB8(18,32,70),
+  RGB8(28,46,92),
+  RGB8(10,16,48),
+  RGB8(232,48,48),
+  RGB8(248,208,56),
+  RGB8(255,255,255),
+  RGB8(10,16,48),
+  RGB8(8,16,40),
+  RGB8(16,28,64),
+  RGB8(24,40,78)
 };
 const palette_color_t pal_claw[16] = {
   RGB8(0,0,0),
@@ -268,10 +350,10 @@ const palette_color_t pal_claw[16] = {
 };
 const uint8_t prize_pal[8] = {3,4,6,7,3,5,7,5};
 const char * const prize_names[8] = {"GHOST","PUMPKIN","BAT","KITTY","SKULL","MUMMY","FRANKIE","BIGFOOT"};
-const char * const world_names[5] = {"HARVEST","PUMPKIN PATCH","GRAVEYARD","HAUNTED FOREST","OUTER SPACE"};
+const char * const world_names[6] = {"NORTH POLE","HARVEST","PUMPKIN PATCH","GRAVEYARD","HAUNTED FOREST","OUTER SPACE"};
 const char font_order[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?.-x'/";
-const uint8_t * const world_tiles[5] = {w0_tiles, w1_tiles, w2_tiles, w3_tiles, w4_tiles};
-const uint8_t * const world_map[5] = {w0_map, w1_map, w2_map, w3_map, w4_map};
-const uint8_t * const world_attr[5] = {w0_attr, w1_attr, w2_attr, w3_attr, w4_attr};
-const uint8_t world_ntiles[5] = {67,54,65,61,61};
-const uint8_t world_bank[5] = {3, 3, 2, 2, 2};
+const uint8_t * const world_tiles[6] = {w0_tiles, w1_tiles, w2_tiles, w3_tiles, w4_tiles, w5_tiles};
+const uint8_t * const world_map[6] = {w0_map, w1_map, w2_map, w3_map, w4_map, w5_map};
+const uint8_t * const world_attr[6] = {w0_attr, w1_attr, w2_attr, w3_attr, w4_attr, w5_attr};
+const uint8_t world_ntiles[6] = {92,67,54,65,61,61};
+const uint8_t world_bank[6] = {6, 3, 3, 2, 2, 2};

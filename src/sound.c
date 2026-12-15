@@ -11,6 +11,7 @@ extern const uint8_t mus_party_mel[], mus_party_bass[];
 extern const uint8_t mus_lose_mel[], mus_lose_bass[];
 extern const uint8_t mus_clear_mel[], mus_clear_bass[], mus_end_mel[], mus_end_bass[];
 extern const uint8_t mus_harvest_mel[], mus_harvest_bass[];
+extern const uint8_t mus_xmas_mel[], mus_xmas_bass[];
 
 typedef struct { const uint8_t *start, *pos; uint8_t timer; uint8_t on; } Track;
 static Track mel, bas;
@@ -76,11 +77,24 @@ static const Step s_crunch[]  = {{3,4,0,0x00,0xF1,0x34,0x80}, {2,4,0,0x00,0x08,0
 // harvest horn: "toot-TOOOT" D4 -> G4, slow fade
 static const Step s_horn[]    = {{10,1,0,0x80,0xC3,LO(1602),HI(1602)}, {3,1,0,0x80,0x08,LO(1602),HI(1602)},
                                  {32,1,0,0x80,0xC5,LO(1714),HI(1714)}, END};
+// ---- North Pole (Christmas world)
+// sleigh-bell jingle: four bright noise shakes, then a high ding
+static const Step s_jingle[]  = {{2,4,0,0x00,0xB1,0x10,0x80}, {2,4,0,0x00,0x08,0x10,0x80}, {2,4,0,0x00,0xB1,0x11,0x80}, {2,4,0,0x00,0x08,0x11,0x80},
+                                 {2,4,0,0x00,0xB1,0x10,0x80}, {2,4,0,0x00,0x08,0x10,0x80}, {2,4,0,0x00,0xA1,0x11,0x80}, {2,4,0,0x00,0x08,0x11,0x80},
+                                 {10,1,0,0x80,0xA2,LO(1949),HI(1949)}, END};
+// wrapping-paper rip: a rising noise tear
+static const Step s_rip[]     = {{2,4,0,0x00,0xC1,0x2A,0x80}, {2,4,0,0x00,0xC1,0x28,0x80}, {2,4,0,0x00,0xB1,0x26,0x80},
+                                 {3,4,0,0x00,0xB1,0x24,0x80}, {8,4,0,0x00,0x92,0x22,0x80}, END};
+// card bells: "jin-gle BELLS" in E6
+static const Step s_bells[]   = {{6,1,0,0x80,0xC2,LO(1949),HI(1949)}, {2,1,0,0x80,0x08,LO(1949),HI(1949)},
+                                 {6,1,0,0x80,0xC2,LO(1949),HI(1949)}, {2,1,0,0x80,0x08,LO(1949),HI(1949)},
+                                 {24,1,0,0x80,0xC4,LO(1949),HI(1949)}, END};
 
 static const Step * const sfx_table[] = {
     s_move, s_drop, s_grab, s_rise, s_plop, s_poof, s_giggle, s_miss, s_boing, s_sparkle, s_start, s_nope, s_ding,
     s_alarm, s_bonk, s_rasp, s_gold, s_hop, s_shake, s_crack, s_squeak, s_jet, s_chime, s_starpop, s_whoosh,
-    s_gobble, s_crunch, s_horn
+    s_gobble, s_crunch, s_horn,
+    s_jingle, s_rip, s_bells
 };
 
 static const Step *sfx_pos;
@@ -116,7 +130,7 @@ static void start_track(Track *t, const uint8_t *d) { t->start = t->pos = d; t->
 
 void music_play(uint8_t song) {
     music_stop();
-    if (song != MUS_THEME && song != MUS_HARVEST) tempo = 8;
+    if (song != MUS_THEME && song != MUS_HARVEST && song != MUS_XMAS) tempo = 8;
     song_is_theme = (song == MUS_THEME);
     switch (song) {
         case MUS_THEME:   start_track(&mel, mus_theme_mel);   start_track(&bas, mus_theme_bass);   mel_env = 0x52; break;
@@ -126,6 +140,7 @@ void music_play(uint8_t song) {
         case MUS_LOSE:    start_track(&mel, mus_lose_mel);    start_track(&bas, mus_lose_bass);    mel_env = 0x97; break;
         case MUS_CLEAR:   start_track(&mel, mus_clear_mel);   start_track(&bas, mus_clear_bass);   mel_env = 0xA4; break;
         case MUS_END:     start_track(&mel, mus_end_mel);     start_track(&bas, mus_end_bass);     mel_env = 0x83; break;
+        case MUS_XMAS: start_track(&mel, mus_xmas_mel); start_track(&bas, mus_xmas_bass); mel_env = 0x63; break;
         case MUS_HARVEST: start_track(&mel, mus_harvest_mel); start_track(&bas, mus_harvest_bass); mel_env = 0x62; break;
     }
 }
