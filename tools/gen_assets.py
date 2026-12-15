@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Asset generator for Sneaky Kryptid's Spooky Claw (GBC, 128 KB banked).
-Emits src/assets.h, src/assets0.c (ROM0), src/assets1.c (bank 3), src/assets2.c (bank 2).
-World index 0 = Harvest (W1); 1-4 = Pumpkin Patch, Graveyard, Haunted Forest, Outer Space (W2-W5)."""
+Emits src/assets.h, src/assets0.c (ROM0), src/assets1.c (bank 3), src/assets2.c (bank 2), src/assets3.c (bank 6).
+World index 0 = North Pole (W1), 1 = Harvest (W2); 2-5 = Pumpkin Patch, Graveyard, Haunted Forest, Outer Space (W3-W6)."""
 import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from art import *   # noqa: shared pixel art + helpers
@@ -152,6 +152,13 @@ SHIP = parse([
 def hexrgb(h): h = h.lstrip('#'); return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
 
 WORLDS = [
+ dict(name="NORTH POLE", night='#0A1030',          # Christmas world (index 0 = W1)
+      interior=['#101A40', '#5878B0', '#E8F0FF'], bulbs=['#E83030', '#30C048', '#FFFFFF'],
+      prize_cols=[['#FFFFFF', '#E83030', '#141830'],   # 3 white/red: snowman, candy cane, present, poof
+                  ['#F8C830', '#FFF4B0', '#6A4010'],   # 4 gold: bell
+                  ['#C86830', '#FFFFFF', '#3A1808'],   # 5 ginger: gingerbread, stocking
+                  ['#A06030', '#E83030', '#2A1408'],   # 6 brown/red: ornament, reindeer
+                  ['#30A848', '#F8D038', '#0E2A14']]), # 7 green/gold: tree, star
  dict(name="HARVEST", night='#5C2E1F',             # Thanksgiving world (index 0 = W1)
       interior=['#3A1A10', '#8A4A22', '#E0A060'], bulbs=['#F07818', '#F8D038', '#FFF4D0'],
       prize_cols=[['#FFFFFF', '#E8C898', '#2A1408'],   # 3 cream: wishbone, pie, corn stalk, poof
@@ -189,7 +196,12 @@ OBJ_PALS = [
     ['#000000', '#D83030', '#F0B890', '#2A0E14'],  # 2 redcap
 ] + [['#000000'] + p for p in PRIZE_COLS]           # 3..7 prizes (3 = white: poof, eye shine, bats? no)
 # Harvest OBJ palettes 3 + 6 (swapped in at runtime) and warm rays for its card / stars / lose screens
-OBJ_PALS_HV = [['#000000', '#FFFFFF', '#E8C898', '#2A1408'], ['#000000', '#C83040', '#F8C838', '#3A1A0C']]
+# OBJ palettes 3..7 per skin (5 palettes each), swapped in at runtime
+OBJ_PALS_HV = [['#000000'] + p for p in WORLDS[1]['prize_cols']]
+OBJ_PALS_XM = [['#000000'] + p for p in WORLDS[0]['prize_cols']]
+RAYS_XM = [['#0A1030', '#081028', '#122046', '#1C2E5C'],     # rays (icy)
+           ['#0A1030', '#E83030', '#F8D038', '#FFFFFF'],     # text
+           ['#0A1030', '#081028', '#101C40', '#18284E']]     # star_dim
 RAYS_HV = [['#5C2E1F', '#4E2618', '#6A3622', '#84462A'],     # rays
            ['#5C2E1F', '#F07818', '#F8D038', '#FFFFFF'],     # text
            ['#5C2E1F', '#4A2216', '#62321F', '#7A4428']]     # star_dim
@@ -288,7 +300,7 @@ def stars_on(scr, coords):
 
 # --- world 1: pumpkin patch
 def world1():
-    ts = TileSet(SCREEN_BASE); scr = frame_screen(ts, WORLDS[1], pile_img(120, 7), 4)
+    ts = TileSet(SCREEN_BASE); scr = frame_screen(ts, WORLDS[2], pile_img(120, 7), 4)
     stars_on(scr, ((4, 5, STAR1), (8, 4, STAR2), (11, 6, STAR3), (6, 8, STAR3), (16, 9, STAR2), (2, 7, STAR2),
                    (9, 9, STAR1), (17, 7, STAR3), (3, 10, STAR3), (12, 10, STAR2), (14, 4, STAR3), (10, 7, STAR2)))
     scr.put_img(12, 5, MOON, 3, 3, 0)
@@ -316,7 +328,7 @@ def tomb_bg(h, w=16, cross=True):
     return img
 
 def world2():
-    ts = TileSet(SCREEN_BASE); scr = frame_screen(ts, WORLDS[2], pile_img(120, 11, cols=(2, 3, 2), base=1, rnd_r=(1.4, 2.2)))
+    ts = TileSet(SCREEN_BASE); scr = frame_screen(ts, WORLDS[3], pile_img(120, 11, cols=(2, 3, 2), base=1, rnd_r=(1.4, 2.2)))
     stars_on(scr, ((5, 4, STAR3), (9, 5, STAR2), (15, 4, STAR3), (3, 8, STAR2), (17, 10, STAR3), (8, 9, STAR3)))
     # cloudy moon
     scr.put_img(12, 5, MOON, 3, 3, 0)
@@ -346,7 +358,7 @@ def world2():
 
 # --- world 3: haunted forest
 def world3():
-    ts = TileSet(SCREEN_BASE); scr = frame_screen(ts, WORLDS[3], pile_img(120, 23, cols=(2, 3, 3), base=1, rnd_r=(1.8, 2.8), n=50))
+    ts = TileSet(SCREEN_BASE); scr = frame_screen(ts, WORLDS[4], pile_img(120, 23, cols=(2, 3, 3), base=1, rnd_r=(1.8, 2.8), n=50))
     stars_on(scr, ((8, 4, STAR3), (12, 4, STAR2), (10, 6, STAR3)))
     # two big trunks with branches
     def trunk(mirror):
@@ -377,7 +389,7 @@ def world3():
 
 # --- world 4: outer space
 def world4():
-    ts = TileSet(SCREEN_BASE); scr = frame_screen(ts, WORLDS[4], rocks_img(120, 31))
+    ts = TileSet(SCREEN_BASE); scr = frame_screen(ts, WORLDS[5], rocks_img(120, 31))
     stars_on(scr, ((3, 4, STAR1), (6, 6, STAR3), (9, 4, STAR2), (14, 5, STAR3), (2, 9, STAR2), (7, 10, STAR3),
                    (11, 8, STAR1), (16, 11, STAR3), (4, 12, STAR3), (12, 12, STAR2), (9, 13, STAR3), (17, 8, STAR2)))
     # ringed planet, right
@@ -413,7 +425,7 @@ def corn_row_img(w=144, h=24):
     return img
 
 def world_harvest():
-    ts = TileSet(SCREEN_BASE); scr = frame_screen(ts, WORLDS[0], pile_img(120, 41, cols=(1, 2, 1), base=3), 5)  # straw floor
+    ts = TileSet(SCREEN_BASE); scr = frame_screen(ts, WORLDS[1], pile_img(120, 41, cols=(1, 2, 1), base=3), 5)  # straw floor
     stars_on(scr, ((4, 4, STAR2), (9, 5, STAR3), (15, 4, STAR1)))
     scr.put_img(11, 4, MOON, 3, 3, 0)                     # big harvest moon
     scr.put_img(1, 8, corn_row_img(), 18, 3, 0)            # corn field, rows 8-10
@@ -422,8 +434,18 @@ def world_harvest():
     scr.put_img(5, 12, hay, 2, 2, 0); scr.put_img(13, 12, hay, 2, 2, 0)
     return ts, scr
 
+# --- north pole (Christmas, W1): string of lights, moon, snowflakes, Christmas tree, snowy hills
+def world_northpole():
+    ts = TileSet(SCREEN_BASE); scr = frame_screen(ts, WORLDS[0], pile_img(120, 53, cols=(3, 3, 2), base=2), 0)  # snow floor
+    scr.put_img(1, 4, garland_img(), 18, 1, 1)             # lights in the bulb colours
+    stars_on(scr, ((7, 5, STAR3), (10, 7, STAR2), (12, 5, STAR3), (6, 8, STAR2), (13, 8, STAR3), (8, 6, STAR1)))
+    scr.put_img(2, 5, MOON, 3, 3, 0)
+    scr.put_img(15, 5, xtree_img(), 3, 5, 7)               # Christmas tree in the tree-prize palette
+    scr.put_img(1, 10, hills_img(), 18, 2, 0)              # snowy hills
+    return ts, scr
+
 worlds_out = []
-for fn in (world_harvest, world1, world2, world3, world4):
+for fn in (world_northpole, world_harvest, world1, world2, world3, world4):
     ts, scr = fn()
     assert SCREEN_BASE + len(ts.tiles) <= 256, (fn.__name__, len(ts.tiles))
     worlds_out.append((ts, scr))
@@ -520,7 +542,7 @@ b1.append(c_bytes("common_tiles", common))
 b1.append(c_bytes("sprite_tiles", spr))
 b1.append(c_bytes("title_tiles", ts_title.tiles)); b1.append(c_u8("title_map", title.map)); b1.append(c_u8("title_attr", title.attr))
 b1.append(c_bytes("reveal_tiles", ts_rev.tiles)); b1.append(c_u8("reveal_map", rev.map)); b1.append(c_u8("reveal_attr", rev.attr))
-for i in (0, 1):
+for i in (1, 2):
     ts, scr = worlds_out[i]
     b1.append(c_bytes(f"w{i}_tiles", ts.tiles)); b1.append(c_u8(f"w{i}_map", scr.map)); b1.append(c_u8(f"w{i}_attr", scr.attr))
 # Harvest skin (swapped into VRAM in place of the monsters / tombstone while W1 is loaded)
@@ -532,8 +554,19 @@ b1.append(c_bytes("turkey_tiles", meta16s(parse(TURKEY_A, 16)) + meta16s(parse(T
 b1.append(c_bytes("scare_rc_tiles", rc_pack(RC_SCARE_A) + rc_pack(RC_SCARE_B)))
 b1.append(c_bytes("big_rc_tiles", big_rc))
 
+# bank 6: the whole North Pole world (screen + skin)
+b3 = ["// AUTO-GENERATED by tools/gen_assets.py - do not edit", "#pragma bank 6", '#include "assets.h"', ""]
+ts, scr = worlds_out[0]
+b3.append(c_bytes("w0_tiles", ts.tiles)); b3.append(c_u8("w0_map", scr.map)); b3.append(c_u8("w0_attr", scr.attr))
+xm_bg = []; xm_spr = []
+for img in XMAS_IMGS: xm_bg += meta16_bg(img); xm_spr += meta16s(img)
+b3.append(c_bytes("xmas_bg_tiles", xm_bg)); b3.append(c_bytes("xmas_spr_tiles", xm_spr))
+b3.append(c_bytes("present_tiles", meta16_bg(parse(PRESENT, 16))))
+b3.append(c_bytes("reindeer_tiles", meta16s(parse(REINDEER_A, 16)) + meta16s(parse(REINDEER_B, 16))))
+b3.append(c_bytes("elf_rc_tiles", rc_pack(RC_ELF_A) + rc_pack(RC_ELF_B)))
+
 b2 = ["// AUTO-GENERATED by tools/gen_assets.py - do not edit", "#pragma bank 2", '#include "assets.h"', ""]
-for i in (2, 3, 4):
+for i in (3, 4, 5):
     ts, scr = worlds_out[i]
     b2.append(c_bytes(f"w{i}_tiles", ts.tiles)); b2.append(c_u8(f"w{i}_map", scr.map)); b2.append(c_u8(f"w{i}_attr", scr.attr))
 b2.append(c_bytes("space_rc_tiles", space_tiles))
@@ -544,18 +577,18 @@ b2.append(c_bytes("ship_tiles", ship_tiles))
 # palettes + small tables live in ROM0 (assets0.c) so they are always reachable
 b0 = ["// AUTO-GENERATED by tools/gen_assets.py - do not edit", '#include "assets.h"', ""]
 for i, w in enumerate(WORLDS): b0.append(c_pal(f"pal_bg_w{i}", world_bg_pals(w)))
-b0.append("const palette_color_t * const pal_bg_world[5] = {pal_bg_w0, pal_bg_w1, pal_bg_w2, pal_bg_w3, pal_bg_w4};")
+b0.append("const palette_color_t * const pal_bg_world[6] = {pal_bg_w0, pal_bg_w1, pal_bg_w2, pal_bg_w3, pal_bg_w4, pal_bg_w5};")
 b0.append(c_pal("pal_text", [TEXT_PAL])); b0.append(c_pal("pal_rays", [RAYS_PAL])); b0.append(c_pal("pal_star_dim", [STAR_DIM_PAL]))
-b0.append(c_pal("pal_obj", OBJ_PALS)); b0.append(c_pal("pal_obj_hv", OBJ_PALS_HV)); b0.append(c_pal("pal_rays_hv", RAYS_HV)); b0.append(c_pal("pal_claw", CLAW_PALS))
+b0.append(c_pal("pal_obj", OBJ_PALS)); b0.append(c_pal("pal_obj_hv", OBJ_PALS_HV)); b0.append(c_pal("pal_rays_hv", RAYS_HV)); b0.append(c_pal("pal_obj_xm", OBJ_PALS_XM)); b0.append(c_pal("pal_rays_xm", RAYS_XM)); b0.append(c_pal("pal_claw", CLAW_PALS))
 b0.append("const uint8_t prize_pal[8] = {" + ",".join(map(str, PRIZE_PAL)) + "};")
 b0.append("const char * const prize_names[8] = {" + ",".join(f'"{n}"' for n in PRIZE_NAMES) + "};")
-b0.append("const char * const world_names[5] = {" + ",".join(f'"{w["name"]}"' for w in WORLDS) + "};")
+b0.append("const char * const world_names[6] = {" + ",".join(f'"{w["name"]}"' for w in WORLDS) + "};")
 b0.append(f'const char font_order[] = "{FONT_ORDER}";')
-b0.append("const uint8_t * const world_tiles[5] = {w0_tiles, w1_tiles, w2_tiles, w3_tiles, w4_tiles};")
-b0.append("const uint8_t * const world_map[5] = {w0_map, w1_map, w2_map, w3_map, w4_map};")
-b0.append("const uint8_t * const world_attr[5] = {w0_attr, w1_attr, w2_attr, w3_attr, w4_attr};")
-b0.append("const uint8_t world_ntiles[5] = {" + ",".join(str(len(ts.tiles)) for ts, _ in worlds_out) + "};")
-b0.append("const uint8_t world_bank[5] = {3, 3, 2, 2, 2};")
+b0.append("const uint8_t * const world_tiles[6] = {w0_tiles, w1_tiles, w2_tiles, w3_tiles, w4_tiles, w5_tiles};")
+b0.append("const uint8_t * const world_map[6] = {w0_map, w1_map, w2_map, w3_map, w4_map, w5_map};")
+b0.append("const uint8_t * const world_attr[6] = {w0_attr, w1_attr, w2_attr, w3_attr, w4_attr, w5_attr};")
+b0.append("const uint8_t world_ntiles[6] = {" + ",".join(str(len(ts.tiles)) for ts, _ in worlds_out) + "};")
+b0.append("const uint8_t world_bank[6] = {6, 3, 3, 2, 2, 2};")
 
 h = ["// AUTO-GENERATED by tools/gen_assets.py - do not edit", "#ifndef ASSETS_H", "#define ASSETS_H",
      "#include <gb/gb.h>", "#include <gb/cgb.h>", "#include <stdint.h>", "",
@@ -566,19 +599,21 @@ h = ["// AUTO-GENERATED by tools/gen_assets.py - do not edit", "#ifndef ASSETS_H
      "#define RC_IDLE 0", "#define RC_WALK 1", "#define RC_GIGGLE 2", "#define RC_SNEAK 3", "#define RC_BONK 4", "#define RC_POUT 5", ""]
 for k, v in SPR.items(): h.append(f"#define SPR_{k} {v}")
 h += ["", "extern const uint8_t common_tiles[], sprite_tiles[], title_tiles[], title_map[], title_attr[], reveal_tiles[], reveal_map[], reveal_attr[];",
-      "extern const uint8_t w0_tiles[], w0_map[], w0_attr[], w1_tiles[], w1_map[], w1_attr[], w2_tiles[], w2_map[], w2_attr[], w3_tiles[], w3_map[], w3_attr[], w4_tiles[], w4_map[], w4_attr[];",
+      "extern const uint8_t w0_tiles[], w0_map[], w0_attr[], w1_tiles[], w1_map[], w1_attr[], w2_tiles[], w2_map[], w2_attr[], w3_tiles[], w3_map[], w3_attr[], w4_tiles[], w4_map[], w4_attr[], w5_tiles[], w5_map[], w5_attr[];",
       "extern const uint8_t big_rc_tiles[], space_rc_tiles[], bat_tiles[], flag_tiles[], ship_tiles[];",
       "extern const uint8_t food_bg_tiles[], food_spr_tiles[], stalk_tiles[], turkey_tiles[], scare_rc_tiles[];",
-      "extern const palette_color_t * const pal_bg_world[5];",
-      "extern const palette_color_t pal_text[], pal_rays[], pal_star_dim[], pal_obj[], pal_claw[], pal_obj_hv[], pal_rays_hv[];",
-      "extern const uint8_t prize_pal[8]; extern const char * const prize_names[8]; extern const char * const world_names[5]; extern const char font_order[];",
-      "extern const uint8_t * const world_tiles[5]; extern const uint8_t * const world_map[5]; extern const uint8_t * const world_attr[5];",
-      "extern const uint8_t world_ntiles[5]; extern const uint8_t world_bank[5];", "", "#endif"]
+      "extern const uint8_t xmas_bg_tiles[], xmas_spr_tiles[], present_tiles[], reindeer_tiles[], elf_rc_tiles[];",
+      "extern const palette_color_t * const pal_bg_world[6];",
+      "extern const palette_color_t pal_text[], pal_rays[], pal_star_dim[], pal_obj[], pal_claw[], pal_obj_hv[], pal_rays_hv[], pal_obj_xm[], pal_rays_xm[];",
+      "extern const uint8_t prize_pal[8]; extern const char * const prize_names[8]; extern const char * const world_names[6]; extern const char font_order[];",
+      "extern const uint8_t * const world_tiles[6]; extern const uint8_t * const world_map[6]; extern const uint8_t * const world_attr[6];",
+      "extern const uint8_t world_ntiles[6]; extern const uint8_t world_bank[6];", "", "#endif"]
 
 os.makedirs(OUT_DIR, exist_ok=True)
 open(os.path.join(OUT_DIR, "assets0.c"), "w").write("\n".join(b0) + "\n")
 open(os.path.join(OUT_DIR, "assets1.c"), "w").write("\n".join(b1) + "\n")
 open(os.path.join(OUT_DIR, "assets2.c"), "w").write("\n".join(b2) + "\n")
+open(os.path.join(OUT_DIR, "assets3.c"), "w").write("\n".join(b3) + "\n")
 open(os.path.join(OUT_DIR, "assets.h"), "w").write("\n".join(h) + "\n")
 
 if "--preview" in sys.argv:
@@ -598,10 +633,10 @@ if "--preview" in sys.argv:
                         for dy in range(S):
                             for dx in range(S): im.putpixel(((tx*8+x)*S+dx, (ty*8+y)*S+dy), pal[t[y][x]])
         return im
-    sheet = Image.new("RGB", (5 * 160 * S + 30, 144 * S), "white")
+    sheet = Image.new("RGB", (6 * 160 * S + 30, 144 * S), "white")
     for i, (ts, scr) in enumerate(worlds_out):
         sheet.paste(render(scr, ts, world_bg_pals(WORLDS[i])), (i * (160 * S + 10), 0))
     sheet.save(os.path.join(OUT_DIR, "..", "build", "worlds_preview.png"))
-    pals = world_bg_pals(WORLDS[1]); pals[1] = TEXT_PAL
+    pals = world_bg_pals(WORLDS[2]); pals[1] = TEXT_PAL
     render(title, ts_title, pals).save(os.path.join(OUT_DIR, "..", "build", "title_preview.png"))
 print("assets written")

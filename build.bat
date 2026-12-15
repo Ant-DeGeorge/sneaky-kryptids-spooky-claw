@@ -9,7 +9,7 @@ if not exist build mkdir build
 if not exist build\obj mkdir build\obj
 set FLAGS=-Wa-l -Wl-m -Wl-j -Wm-yC -Wm-ynSPOOKYCLAW -Wl-yo8 -Wm-yo8 -autobank -Isrc\studio_card
 set OBJS=
-for %%f in (main0 loader main sound sound_data assets0 assets1 assets2) do (
+for %%f in (main0 loader main sound sound_data assets0 assets1 assets2 assets3) do (
   "%LCC%" %FLAGS% -c -o build\obj\%%f.o src\%%f.c
   if errorlevel 1 goto :fail
   set OBJS=!OBJS! build\obj\%%f.o

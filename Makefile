@@ -4,7 +4,7 @@ LCC = $(GBDK_HOME)/bin/lcc
 
 NAME   = spooky_claw3
 TITLE  = SPOOKYCLAW
-GAME   = src/main0.c src/loader.c src/main.c src/sound.c src/sound_data.c src/assets0.c src/assets1.c src/assets2.c
+GAME   = src/main0.c src/loader.c src/main.c src/sound.c src/sound_data.c src/assets0.c src/assets1.c src/assets2.c src/assets3.c
 CARD   = src/studio_card/studio_card.c src/studio_card/studio_card_home.c src/studio_card/studio_card_gfx.c src/studio_card/studio_card_scx.c
 OBJ    = $(patsubst src/%.c,build/obj/%.o,$(GAME) $(CARD))
 
@@ -22,7 +22,7 @@ build/obj/%.o: src/%.c src/assets.h src/sound.h
 	mkdir -p $(dir $@)
 	$(LCC) $(CFLAGS) -c -o $@ $<
 
-src/assets1.c src/assets2.c src/assets0.c src/assets.h: tools/gen_assets.py tools/art.py
+src/assets1.c src/assets2.c src/assets3.c src/assets0.c src/assets.h: tools/gen_assets.py tools/art.py
 	python3 tools/gen_assets.py
 
 src/sound_data.c: tools/gen_sound.py

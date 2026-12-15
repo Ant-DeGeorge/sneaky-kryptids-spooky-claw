@@ -47,50 +47,52 @@ def turkey_knock(tag):
         tick(1)
     press("a"); tick(30); shot(tag); wait_idle()
 
-tick(200); shot("title")
-# ---- W1-1 HARVEST: card (stalk + turkey + horn), corn stalk crunch, scarecrow plant, turkey knock
-wr("_level", 0); press("a"); tick(60); shot("W1_harvest_card"); tick(200); wait_idle(); shot("L0_harvest")
-st = [s for s in range(5) if rd("_slot_type", s) != 0xFF and rd("_slot_sto", s)]
-if st:
-    goto(48 + 24 * st[0]); press("a"); tick(105); shot("L0_crunch"); wait_idle(); shot("L0_after_crunch")
-wr("_mis_pendi", 2); tick(5); goto(48 + 24 * occ()[0]); tick(45); shot("L0_scarecrow_pick"); tick(40); shot("L0_scarecrow_plant"); wait_idle()
-turkey_knock("L0_turkey_knock")
-force_win(); wait_idle(); shot("L1_harvest")
-# ---- W1-2: plant far away + grow a stalk, scarecrow sneak + bonk
-wr("_mis_pendi", 2); tick(5); goto(48 + 24 * occ()[0]); tick(80); shot("L1_plant_stalk"); tick(20); shot("L1_plant_stalk2"); wait_idle()
-wr("_pscore", 1); wr("_sack_typ", 0, 0); wr("_mis_pendi", 1); wr("_sneak_del", 5); tick(70); shot("L1_scarecrow_sneak"); press("a"); tick(8); shot("L1_bonk"); wait_idle()
-# lose screen in Harvest (warm rays, food loot)
-for attempt in range(6):
-    wait_idle(); wr("_rscore", 4)
-    gap = next(x for x in range(40, 140) if all(abs(x - (48 + 24 * s)) > 14 for s in occ()))
-    goto(gap); press("a")
-    for _ in range(700):
-        tick(1)
+def lose_round(tag):
+    for attempt in range(6):
+        wait_idle(); wr("_rscore", 4)
+        gap = next(x for x in range(40, 140) if all(abs(x - (48 + 24 * s)) > 14 for s in occ()))
+        goto(gap); press("a")
+        for _ in range(700):
+            tick(1)
+            if rd("_state") == 3: break
         if rd("_state") == 3: break
-    if rd("_state") == 3: break
-tick(60); shot("L1_lose"); press("a"); wait_idle()
-force_win()                       # -> card W2 (pumpkin patch) -> L2
-shot("W2_card"); tick(200); wait_idle(); shot("L2_play")
-goto(48 + 24 * occ()[0]); press("a"); tick(110); shot("L2_grab"); wait_idle()
-force_win(); wait_idle(); shot("L3_play")
-wr("_mis_pendi", 2); tick(5); goto(48 + 24 * occ()[0]); tick(60); shot("L3_scoot"); wait_idle()
-force_win()                       # -> card W3 (graveyard) -> L4
-shot("W3_card"); tick(200); wait_idle(); shot("L4_play_tombstone")
-st = [s for s in range(5) if rd("_slot_type", s) != 0xFF and rd("_slot_sto", s)]
-if st:
-    goto(48 + 24 * st[0]); press("a"); tick(105); shot("L4_crack"); wait_idle(); shot("L4_revealed")
+    tick(60); shot(tag); press("a"); wait_idle()
+def stack_hit(tag):
+    st = [s for s in range(5) if rd("_slot_type", s) != 0xFF and rd("_slot_sto", s)]
+    if st:
+        goto(48 + 24 * st[0]); press("a"); tick(105); shot(tag); wait_idle(); shot(tag + "_after")
+def sneak(tag):
+    wr("_pscore", 1); wr("_sack_typ", 0, 0); wr("_mis_pendi", 1); wr("_sneak_del", 5); tick(70); shot(tag); press("a"); tick(8); shot(tag + "_bonk"); wait_idle()
+
+tick(200); shot("title")
+# ---- W1-1 NORTH POLE: card (present + reindeer + bells), unwrap, elf re-wrap, reindeer knock, icy drift
+wr("_level", 0); press("a"); tick(60); shot("W1_northpole_card"); tick(200); wait_idle(); shot("L0_northpole")
+stack_hit("L0_unwrap")
+wr("_mis_pendi", 2); tick(5); goto(48 + 24 * occ()[0]); tick(45); shot("L0_elf_pick"); tick(40); shot("L0_elf_rewrap"); wait_idle()
+turkey_knock("L0_reindeer_knock")
+force_win(); wait_idle(); shot("L1_northpole")
+sneak("L1_elf_sneak")
+lose_round("L1_lose")
+force_win()                       # -> card W2 (harvest) -> L2
+shot("W2_card"); tick(200); wait_idle(); shot("L2_harvest")
+stack_hit("L2_crunch")
+wr("_mis_pendi", 2); tick(5); goto(48 + 24 * occ()[0]); tick(80); shot("L2_scarecrow_plant"); wait_idle()
+turkey_knock("L2_turkey_knock")
+force_win(); wait_idle(); shot("L3_harvest")
+wr("_mis_pendi", 2); tick(5); goto(48 + 24 * occ()[0]); tick(80); shot("L3_plant_stalk"); wait_idle()
+force_win()                       # -> card W3 (pumpkin patch) -> L4
+shot("W3_card"); tick(200); wait_idle(); shot("L4_play")
 force_win(); wait_idle(); shot("L5_play")
-wr("_pscore", 1); wr("_sack_typ", 0, 0); wr("_mis_pendi", 1); wr("_sneak_del", 5); tick(70); shot("L5_sneak"); press("a"); tick(8); shot("L5_bonk"); wait_idle()
-force_win()                       # -> card W4 (forest) -> L6 bats
-shot("W4_card"); tick(200); wait_idle(); shot("L6_bats")
-turkey_knock("L6_bat_knock")
-force_win(); wait_idle(); shot("L7_two_bats")
-force_win()                       # -> card W5 (space) -> L8
-shot("W5_card"); tick(200); wait_idle(); shot("L8_space"); tick(30)
-goto(48 + 24 * occ()[0]); press("a"); tick(60); shot("L8_floaty_drop"); wait_idle()
-force_win(); wait_idle(); shot("L9_space_redcap")
-wr("_pscore", 1); wr("_sack_typ", 0, 0); wr("_mis_pendi", 1); wr("_sneak_del", 5); tick(50); shot("L9_jet_sneak"); tick(80); wait_idle()
-# final win -> stars -> player 1 -> player 2 -> YOU WON
+force_win()                       # -> card W4 (graveyard) -> L6
+shot("W4_card"); tick(200); wait_idle(); shot("L6_tombstone")
+stack_hit("L6_crack")
+force_win(); wait_idle(); shot("L7_play")
+force_win()                       # -> card W5 (forest) -> L8 bats
+shot("W5_card"); tick(200); wait_idle(); shot("L8_bats")
+force_win(); wait_idle(); shot("L9_two_bats")
+force_win()                       # -> card W6 (space) -> L10
+shot("W6_card"); tick(200); wait_idle(); shot("L10_space")
+force_win(); wait_idle(); shot("L11_space_redcap")
 force_win()
 tick(40); shot("final_p1"); tick(100); press("a"); tick(40); shot("final_p2"); press("a"); tick(10); shot("final_won"); tick(150); shot("final_won2")
 press("a"); tick(60); shot("title_after")

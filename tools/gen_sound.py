@@ -8,6 +8,7 @@ Main theme: "In the Hall of the Mountain King" (Edvard Grieg, 1875 - public
 domain), arranged in A minor.
 
 Harvest theme (Thanksgiving world): an original G major barn-dance waltz in 3/4.
+Christmas theme (North Pole world): the Jingle Bells chorus (Pierpont, 1857, public domain).
 """
 import os, re
 
@@ -83,6 +84,18 @@ HB4 = "C3 E3 G2  G2 B2 D3  D3 F#2 A2  G2 D3 G2"
 harvest_bas = pizz(" ".join([HB1, HB2, HB3, HB4, HB1, HB2]), HT)     # 72 plucks = 144 eighths (loops in sync)
 assert sum(harvest_mel[1::2]) == sum(harvest_bas[1::2]) == 144 * HT
 
+# ----------------------------------------------------------------- christmas theme: Jingle Bells chorus
+# (James Lord Pierpont, 1857 - public domain), C major, 4/4, 8 eighths per bar
+XT = 6  # frames per eighth at tempo 8: bar = 48 frames
+J1 = "E5:2 E5:2 E5:4  E5:2 E5:2 E5:4  E5:2 G5:2 C5:3 D5:1  E5:8"
+J2 = "F5:2 F5:2 F5:3 F5:1  F5:2 E5:2 E5:2 E5:1 E5:1"
+J3 = "E5:2 D5:2 D5:2 E5:2  D5:4 G5:4"
+J4 = "G5:2 G5:2 F5:2 D5:2  C5:6 R:2"
+xmas_mel = track(" ".join([J1, J2, J3, J1, J2, J4]), XT)            # 16 bars, 128 eighths
+XC = "C3 G2 E3 G2"; XF = "F2 C3 A2 C3"; XD = "D3 A2 F#3 A2"; XG = "G2 D3 B2 D3"
+xmas_bas = pizz(" ".join([XC, XC, XC, XC, XF, XC, XD, XG, XC, XC, XC, XC, XF, XC, XG, XC]), XT)
+assert sum(xmas_mel[1::2]) == sum(xmas_bas[1::2]) == 128 * XT
+
 def c_arr(name, data, loop):
     data = data + [0xFF, 1 if loop else 0]
     s = f"const uint8_t {name}[{len(data)}] = {{\n"
@@ -107,6 +120,9 @@ src.append(c_arr("mus_end_mel", end_mel, True))
 src.append(c_arr("mus_end_bass", end_bas, True))
 src.append(c_arr("mus_harvest_mel", harvest_mel, True))
 src.append(c_arr("mus_harvest_bass", harvest_bas, True))
+src.append(c_arr("mus_xmas_mel", xmas_mel, True))
+src.append(c_arr("mus_xmas_bass", xmas_bas, True))
 open(OUT, "w").write("\n".join(src))
 print("theme length (frames):", sum(melody[1::2]), "bass:", sum(bass[1::2]))
 print("harvest length (frames):", sum(harvest_mel[1::2]), "bass:", sum(harvest_bas[1::2]))
+print("xmas length (frames):", sum(xmas_mel[1::2]), "bass:", sum(xmas_bas[1::2]))
