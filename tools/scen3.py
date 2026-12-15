@@ -80,19 +80,13 @@ wr("_mis_pendi", 2); tick(5); goto(48 + 24 * occ()[0]); tick(80); shot("L2_scare
 turkey_knock("L2_turkey_knock")
 force_win(); wait_idle(); shot("L3_harvest")
 wr("_mis_pendi", 2); tick(5); goto(48 + 24 * occ()[0]); tick(80); shot("L3_plant_stalk"); wait_idle()
-force_win()                       # -> card W3 (pumpkin patch) -> L4
-shot("W3_card"); tick(200); wait_idle(); shot("L4_play")
-force_win(); wait_idle(); shot("L5_play")
-force_win()                       # -> card W4 (graveyard) -> L6
-shot("W4_card"); tick(200); wait_idle(); shot("L6_tombstone")
-stack_hit("L6_crack")
-force_win(); wait_idle(); shot("L7_play")
-force_win()                       # -> card W5 (forest) -> L8 bats
-shot("W5_card"); tick(200); wait_idle(); shot("L8_bats")
-force_win(); wait_idle(); shot("L9_two_bats")
-force_win()                       # -> card W6 (space) -> L10
-shot("W6_card"); tick(200); wait_idle(); shot("L10_space")
-force_win(); wait_idle(); shot("L11_space_redcap")
+force_win()                       # -> card W3 (forest) -> L4 bats
+shot("W3_card"); tick(200); wait_idle(); shot("L4_bats")
+turkey_knock("L4_bat_knock")
+force_win(); wait_idle(); shot("L5_two_bats")
+force_win()                       # -> card W4 (space) -> L6
+shot("W4_card"); tick(200); wait_idle(); shot("L6_space")
+force_win(); wait_idle(); shot("L7_space_redcap")
 force_win()
 tick(40); shot("final_p1"); tick(100); press("a"); tick(40); shot("final_p2"); press("a"); tick(10); shot("final_won"); tick(150); shot("final_won2")
 press("a"); tick(60); shot("title_after")

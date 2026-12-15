@@ -57,7 +57,7 @@ while f < FR:
             glow = rd("_claw_pal_") in (1, 3)
             bats_near = False
             if WAITBATS:
-                for b in range(2 if LV == 9 else 1):   # L9 = W5-2 (two bats); every other bird level has one
+                for b in range(2 if LV == 5 else 1):   # L5 = W3-2 (two bats); every other bird level has one
                     bx = (rd("_bat_fx", b * 2) | (rd("_bat_fx", b * 2 + 1) << 8)) >> 4
                     if abs(bx + 8 - x) < 30: bats_near = True
             if bats_near: pass
