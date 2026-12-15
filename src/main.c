@@ -1,7 +1,8 @@
 // SNEAKY KRYPTID'S SPOOKY CLAW - Redcap Trouble
-// A haunted claw-machine race for Game Boy Color: 6 worlds x 2 levels vs. Lil Redcap.
+// A haunted claw-machine race for Game Boy Color: 4 worlds x 2 levels vs. Lil Redcap.
 // World 1 is the NORTH POLE (Christmas): wrapped presents, a reindeer flyby, icy wind and an elf Redcap who re-wraps prizes.
 // World 2 is HARVEST (Thanksgiving): corn stalks, a turkey flyby and a scarecrow Redcap who plants prizes back.
+// Worlds 3-4 are the HAUNTED FOREST (bats) and OUTER SPACE (low gravity).
 // Built with GBDK-2020 (128 KB, MBC5, optional battery save).
 #include <gb/gb.h>
 #include <gb/cgb.h>
@@ -11,8 +12,8 @@
 #include "assets.h"
 #include "sound.h"
 #include "loader.h"
-#define BK_A 3   // bank of assets1 (common, sprites, title, rays, worlds 2-3, harvest skin)
-#define BK_B 2   // bank of assets2 (worlds 4-6, bats, space redcap, flag, ship)
+#define BK_A 3   // bank of assets1 (common, sprites, title, rays, world 2, harvest skin)
+#define BK_B 2   // bank of assets2 (worlds 3-4, bats, space redcap, flag, ship)
 #define BK_C 6   // bank of assets3 (world 1: North Pole screen + Christmas skin)
 
 // ------------------------------------------------------------------ constants
@@ -55,9 +56,8 @@
 #define N_SLOTS   5
 #define N_IN_MACHINE 4
 #define N_PRIZES  8
-#define N_LEVELS  12
-#define N_WORLDS  6
-#define W_NIGHT   2    // pal_bg_world index of the night-purple Pumpkin Patch (title, card rays, ending)
+#define N_LEVELS  8
+#define N_WORLDS  4
 #define WIN_SCORE 5
 #define RC_FLOOR_Y 96
 #define RC_TOP_Y   6
@@ -84,34 +84,31 @@ static const uint8_t slot_col[N_SLOTS] = {5, 8, 11, 14, 17};
 static const int8_t bob[8] = {0, -1, -2, -3, -3, -2, -1, 0};
 static const int8_t wob[16] = {0, 1, 2, 3, 3, 3, 2, 1, 0, -1, -2, -3, -3, -3, -2, -1};
 
-// ---- difficulty per level (0..11): world = level>>1
+// ---- difficulty per level (0..7): world = level>>1
 //   0-1 North Pole (Christmas: presents, reindeer, icy wind, elf re-wrapping, sneaks)
 //   2-3 Harvest (Thanksgiving: corn stalks, turkey, scarecrow planting, sneaks)
-//   4-5 Pumpkin Patch, 6-7 Graveyard, 8-9 Haunted Forest, 10-11 Outer Space
-static const uint8_t lv_window[N_LEVELS]  = {7, 6,   7, 6,   8, 7, 7, 6, 6, 6, 5, 5};
-static const uint8_t lv_vmax[N_LEVELS]    = {18, 20,   18, 20,   16, 16, 18, 18, 20, 20, 22, 22};
-static const uint8_t lv_accel[N_LEVELS]   = {5, 4,   5, 4,   16, 16, 5, 5, 4, 4, 3, 3};
-static const uint8_t lv_decel[N_LEVELS]   = {5, 4,   5, 4,   16, 16, 5, 5, 4, 4, 3, 2};
-static const uint8_t lv_misfreq[N_LEVELS] = {3, 2,   3, 2,   99, 4, 3, 2, 3, 2, 2, 2};
-static const uint8_t lv_sneak[N_LEVELS]   = {150, 130,   150, 130,   200, 200, 180, 150, 150, 130, 120, 100};
-static const uint8_t lv_jiggle[N_LEVELS]  = {0, 3,   0, 3,   0, 0, 0, 0, 0, 3, 4, 5};
-static const uint8_t lv_stone[N_LEVELS]   = {2, 3,   2, 3,   0, 0, 2, 4, 0, 0, 0, 0};    // refill chance /8 (presents, corn stalks, tombstones)
-static const uint8_t lv_bats[N_LEVELS]    = {1, 1,   1, 1,   0, 0, 0, 0, 1, 2, 0, 0};    // reindeer, turkey, bats
-static const uint8_t lv_batspd[N_LEVELS]  = {12, 16,   12, 16,   0, 0, 0, 0, 12, 18, 0, 0}; // 1/16 px; keep >= 12 (assist underflow)
-static const uint8_t lv_drift[N_LEVELS]   = {3, 4,   0, 0,   0, 0, 0, 0, 0, 0, 5, 7};    // North Pole: icy wind
-static const uint8_t lv_plant[N_LEVELS]   = {2, 2,   1, 2,   0, 0, 0, 0, 0, 0, 0, 0};    // 1 plant, 2 plant far + cover it (present / stalk)
-static const int8_t  world_transpose[N_WORLDS] = {0, 0, 0, -12, 5, 12};
+//   4-5 Haunted Forest (bats), 6-7 Outer Space (low gravity, jetpack Redcap)
+static const uint8_t lv_window[N_LEVELS]  = {7, 6,   7, 6,   6, 6,   5, 5};
+static const uint8_t lv_vmax[N_LEVELS]    = {18, 20,   18, 20,   20, 20,   22, 22};
+static const uint8_t lv_accel[N_LEVELS]   = {5, 4,   5, 4,   4, 4,   3, 3};
+static const uint8_t lv_decel[N_LEVELS]   = {5, 4,   5, 4,   4, 4,   3, 2};
+static const uint8_t lv_misfreq[N_LEVELS] = {3, 2,   3, 2,   3, 2,   2, 2};
+static const uint8_t lv_sneak[N_LEVELS]   = {150, 130,   150, 130,   150, 130,   120, 100};
+static const uint8_t lv_jiggle[N_LEVELS]  = {0, 3,   0, 3,   0, 3,   4, 5};
+static const uint8_t lv_stone[N_LEVELS]   = {2, 3,   2, 3,   0, 0,   0, 0};    // refill chance /8 (presents, corn stalks)
+static const uint8_t lv_bats[N_LEVELS]    = {1, 1,   1, 1,   1, 2,   0, 0};    // reindeer, turkey, bats
+static const uint8_t lv_batspd[N_LEVELS]  = {12, 16,   12, 16,   12, 18,   0, 0}; // 1/16 px; keep >= 12 (assist underflow)
+static const uint8_t lv_drift[N_LEVELS]   = {3, 4,   0, 0,   0, 0,   5, 7};    // North Pole: icy wind
+static const uint8_t lv_plant[N_LEVELS]   = {2, 2,   1, 2,   0, 0,   0, 0};    // 1 plant, 2 plant far + cover it (present / stalk)
+static const int8_t  world_transpose[N_WORLDS] = {0, 0, 5, 12};
 typedef char lv_count_guard[(sizeof(lv_plant) == N_LEVELS && sizeof(lv_window) == N_LEVELS && sizeof(lv_drift) == N_LEVELS) ? 1 : -1];
 #define XMAS      (level < 2)                  // Christmas skin, elf Redcap, reindeer, rip, MUS_XMAS
 #define HARVEST   ((level >> 1) == 1)          // food skin, scarecrow Redcap, turkey, crunch, MUS_HARVEST
 #define SK_FOOD   1
 #define SK_XMAS   2
 #define SKIN      (XMAS ? SK_XMAS : (HARVEST ? SK_FOOD : 0))
-#define SCOOT_ON  (level != 4)
-#define SNEAK_ON  (level < 4 || level >= 7)
-#define JIGGLE_ON (level < 4 || level >= 9)
-#define SPACE     (level >= 10)
-#define SPACE_RC  (level == 11)
+#define SPACE     (level >= 6)
+#define SPACE_RC  (level == 7)
 
 // ------------------------------------------------------------------ state
 static uint8_t state, frame, sub;
@@ -294,11 +291,20 @@ static void fill_slot(uint8_t s) {   // refill with a prize, maybe under a tombs
 // ------------------------------------------------------------------ save (battery RAM, optional)
 #define SAVE_MAGIC0 'S'
 #define SAVE_MAGIC1 'K'
-#define SAVE_VER   5
+#define SAVE_VER   6
 #define SV_STARS   4
-#define SV_BITS    (SV_STARS + N_LEVELS)   // 16
-#define SV_SUM     (SV_BITS + 1)           // 17
+#define SV_BITS    (SV_STARS + N_LEVELS)   // 12
+#define SV_SUM     (SV_BITS + 1)           // 13
+#define NO_LV      0xFF
 static uint8_t *const sram = (uint8_t *)0xA000;
+// where each current level's stars sit in an older save (ver 3 = 8 spooky levels, ver 4 = +Harvest,
+// ver 5 = +North Pole; Pumpkin Patch and Graveyard were removed in ver 6), and how many levels it held
+static const uint8_t old_lv[4][N_LEVELS] = {
+    {NO_LV, NO_LV, NO_LV, NO_LV, 4, 5, 6, 7},   // ver 3
+    {NO_LV, NO_LV, 0, 1, 6, 7, 8, 9},           // ver 4
+    {0, 1, 2, 3, 8, 9, 10, 11},                 // ver 5
+    {0, 1, 2, 3, 4, 5, 6, 7}};                  // ver 6
+static const uint8_t old_n[4] = {8, 10, 12, N_LEVELS};
 
 static uint8_t save_sum(uint8_t end) { uint8_t i, s = 0; for (i = 3; i < end; i++) s += sram[i]; return (uint8_t)(s ^ 0x5A); }
 static void save_write(void) {
@@ -312,25 +318,21 @@ static void save_write(void) {
     DISABLE_RAM;
 }
 static uint8_t save_load(void) {
-    uint8_t i, n = 0, off = 0, bits = 0, v, old;
+    uint8_t i, v, n, bits, ok = 0, s;
+    const uint8_t *m;
     ENABLE_RAM; SWITCH_RAM(0);
-    if (sram[0] == SAVE_MAGIC0 && sram[1] == SAVE_MAGIC1) {
-        v = sram[2];
-        if (v == SAVE_VER && sram[SV_SUM] == save_sum(SV_SUM) && sram[3] < N_LEVELS) {
-            n = N_LEVELS; bits = sram[SV_BITS]; level = sram[3];
-        } else if (v == 3 || v == 4) {
-            // older save (ver 3 = 8 levels, ver 4 = 10): the holiday worlds were added in front, so its
-            // stars move up and play starts at the new first world
-            old = (v == 3) ? 8 : 10;
-            if (sram[SV_STARS + old + 1] == save_sum(SV_STARS + old + 1) && sram[3] < old) {
-                n = old; off = N_LEVELS - old; bits = sram[SV_STARS + old]; level = 0;
-            }
+    v = sram[2];
+    if (sram[0] == SAVE_MAGIC0 && sram[1] == SAVE_MAGIC1 && v >= 3 && v <= SAVE_VER) {
+        m = old_lv[v - 3]; n = old_n[v - 3];
+        if (sram[SV_STARS + n + 1] == save_sum(SV_STARS + n + 1) && sram[3] < n) {
+            ok = 1; bits = sram[SV_STARS + n];
+            level = (v == SAVE_VER) ? sram[3] : 0;     // older saves keep their stars and start at W1
+            for (i = 0; i < N_LEVELS; i++) if (m[i] != NO_LV) { s = sram[SV_STARS + m[i]]; level_stars[i] = s > 5 ? 5 : s; }
+            for (i = 0; i < N_PRIZES; i++) collected[i] = (bits >> i) & 1;
         }
     }
-    for (i = 0; i < n; i++) level_stars[i + off] = sram[SV_STARS + i] > 5 ? 5 : sram[SV_STARS + i];
-    if (n) for (i = 0; i < N_PRIZES; i++) collected[i] = (bits >> i) & 1;
     DISABLE_RAM;
-    return n != 0;
+    return ok;
 }
 static void save_clear(void) {
     ENABLE_RAM; SWITCH_RAM(0); sram[0] = 0; sram[1] = 0; DISABLE_RAM;
@@ -391,7 +393,7 @@ static void load_rays_bg(void) {
     move_bkg(0, 0);
     ld_bkg_data(BK_A, SCREEN_BASE, N_REVEAL_TILES, reveal_tiles);
     ld_screen(BK_A, reveal_map, reveal_attr);
-    set_bkg_palette(0, 8, pal_bg_world[sk ? 2 - sk : W_NIGHT]);
+    set_bkg_palette(0, 8, sk ? pal_bg_world[2 - sk] : pal_bg_night);
     rays_p = sk ? r : pal_rays;
     set_bkg_palette(0, 1, rays_p);
     set_bkg_palette(1, 1, sk ? r + 4 : pal_text);
@@ -454,7 +456,7 @@ static void enter_title(void) {
     load_normal_rc_tiles();
     ld_bkg_data(BK_A, SCREEN_BASE, N_TITLE_TILES, title_tiles);
     ld_screen(BK_A, title_map, title_attr);
-    set_bkg_palette(0, 8, pal_bg_world[W_NIGHT]);
+    set_bkg_palette(0, 8, pal_bg_night);
     set_bkg_palette(1, 1, pal_text);
     draw_text_center(0, "SNEAKY KRYPTID'S", 1);
     draw_text_center(8, "REDCAP TROUBLE", 1);
@@ -586,8 +588,8 @@ static void end_turn(uint8_t count_turn) {
         golden = (!golden_last && turns >= 2 && (rand() & 7) == 0);
         if (mis_pending == M_NONE && turns >= 2 && mis_count >= lv_misfreq[level]) {
             mis_count = 0;
-            if (SNEAK_ON && pscore >= 1 && (rand() & 1)) mis_pending = M_SNEAK;
-            else if (SCOOT_ON) mis_pending = M_SCOOT;
+            if (pscore >= 1 && (rand() & 1)) mis_pending = M_SNEAK;
+            else mis_pending = M_SCOOT;
             sneak_delay = 40 + (rand() % 90);
         }
         if (golden) sfx_play(SFX_GOLD);
@@ -704,7 +706,7 @@ static void update_play(void) {
             else { start_drop(); break; }
         }
         if (mis_pending == M_SNEAK && pscore >= 1 && idle_frames >= sneak_delay) begin_sneak();
-        else if (mis_pending == M_SNEAK && pscore == 0) mis_pending = SCOOT_ON ? M_SCOOT : M_NONE;
+        else if (mis_pending == M_SNEAK && pscore == 0) mis_pending = M_SCOOT;
         else if (mis_pending == M_SCOOT) {
             int8_t s = slot_under(clawX, 10);
             if ((still_frames >= 30 && s >= 0) || idle_frames >= 200) begin_scoot(s);
@@ -748,7 +750,7 @@ static void update_play(void) {
         }
         if (ptimer == 24) {
             jiggle = 0;
-            if (held_type != EMPTY && JIGGLE_ON && !jiggle_last && turns >= 2 && (rand() & 15) < lv_jiggle[level]) {
+            if (held_type != EMPTY && !jiggle_last && turns >= 2 && (rand() & 15) < lv_jiggle[level]) {
                 jiggle = 1;
                 rc_enter_floor(abs_diff(120, clawX) < 24 ? 64 : 120);
             }
@@ -969,7 +971,7 @@ static void update_play(void) {
 }
 
 // ------------------------------------------------------------------ world card
-static const char * const card_tip[N_WORLDS] = {"UNWRAP THE GIFTS!", "PICK THE CORN!", "GRAB 5 PRIZES!", "BREAK THE STONE!", "WATCH THE BATS!", "LOW GRAVITY!"};
+static const char * const card_tip[N_WORLDS] = {"UNWRAP THE GIFTS!", "PICK THE CORN!", "WATCH THE BATS!", "LOW GRAVITY!"};
 static void enter_card(void) {
     static char wt[] = "WORLD 1";
     uint8_t wd = world();
@@ -979,11 +981,11 @@ static void enter_card(void) {
     set_skin(SKIN);
     load_rays_bg();
     ld_spr_data(BK_A, 0, 40, sprite_tiles); load_normal_rc_tiles();
-    if (wd < 2 || wd == 4) load_flyer();
+    if (wd < 3) load_flyer();
     wt[6] = '1' + wd;
     draw_text_center(1, wt, 1);
     draw_text_center(3, world_names[wd], 1);
-    if (wd < 2 || wd == 3) draw_2x2(9, 9, TOMB_T, 3);     // present / corn stalk / tombstone
+    if (wd < 2) draw_2x2(9, 9, TOMB_T, 3);     // present / corn stalk
     draw_text_center(16, card_tip[wd], 1);
     bats_init(); bat_y[0] = 60; bat_y[1] = 84;
     DISPLAY_ON;
@@ -995,14 +997,10 @@ static void enter_card(void) {
 static void update_card(void) {
     uint8_t wd = world(), i;
     if (scr_timer < 255) scr_timer++;
-    if (wd == 2) {
-        meta16(0, SPR_CLAW_OPEN, 72, 48 + bob[(frame >> 3) & 7], 1);
-        draw_prize_spr(2, 1, 72, 80);
-    } else if (wd == 3 || wd < 2) {
+    if (wd < 2)
         meta16(4, (scr_timer & 32) ? SPR_CLAW_CLOSED : SPR_CLAW_OPEN, 72, 56 + ((scr_timer & 32) ? 4 : 0), 0);
-    }
-    if (wd == 4 || wd < 2) {                 // bats, or one reindeer / turkey
-        for (i = 0; i < (wd == 4 ? 2 : 1); i++) {
+    if (wd < 3) {                            // one reindeer / turkey, or two bats
+        for (i = 0; i < (wd == 2 ? 2 : 1); i++) {
             uint8_t x, y, t = SPR_SWAP + (((frame >> 3) & 1) ? 4 : 0);
             if (bat_dir[i]) { bat_fx[i] += 24; if ((bat_fx[i] >> 4) >= 132) bat_dir[i] = 0; }
             else            { bat_fx[i] -= 24; if ((bat_fx[i] >> 4) <= 22)  bat_dir[i] = 1; }
@@ -1010,7 +1008,7 @@ static void update_card(void) {
             if (bat_dir[i]) { spr16(i << 1, t + 2, x, y, 6 | S_FLIPX); spr16((i << 1) + 1, t, x + 8, y, 6 | S_FLIPX); }
             else            { spr16(i << 1, t, x, y, 6); spr16((i << 1) + 1, t + 2, x + 8, y, 6); }
         }
-    } else if (wd == 5) {
+    } else {
         draw_prize_spr(0, 0, 56, 72 + bob[(frame >> 3) & 7] * 2);
         draw_prize_spr(2, 2, 88, 64 + bob[((frame >> 3) + 4) & 7] * 2);
         meta16(4, SPR_CLAW_OPEN, 72, 40 + wob[(frame >> 3) & 15] / 2, 0);
@@ -1054,7 +1052,7 @@ static void update_lose(void) {
 
 // ------------------------------------------------------------------ star ranking
 static void draw_total(uint8_t row) {
-    static char tt[] = "TOTAL 00/60";
+    static char tt[] = "TOTAL 00/40";
     uint8_t t = total_stars();
     tt[6] = '0' + t / 10; tt[7] = '0' + t % 10;
     draw_text_center(row, tt, 1);
